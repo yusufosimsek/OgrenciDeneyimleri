@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Öğrenci Deneyimleri - Araştırma Raporu Detayı">
+  <title>Araştırma Raporu | Öğrenci Deneyimleri</title>
+  <link rel="icon" href="assets/img/od_logo_solo_yalin.png">
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for Interactive Dashboards -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Header Navigation -->
+  <header class="header scrolled" id="header">
+    <div class="navbar">
+      <a href="index.html" class="logo-link">
+        <div class="logo-icon-box">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <span class="logo-text"><span class="brand-ogrenci">Öğrenci</span> <span class="brand-deneyimleri">Deneyimleri</span></span>
+      </a>
+      <button class="search-trigger-btn" id="search-trigger-btn" aria-label="Arama Yap" onclick="openSearchModal()" style="margin-right: 15px;">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Menüyü Aç">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-menu" id="nav-menu">
+        <li><a href="index.html#home" class="nav-link">Anasayfa</a></li>
+        <li><a href="index.html#about" class="nav-link">Hakkımızda</a></li>
+        <li><a href="index.html#researches" class="nav-link active">Araştırmalar</a></li>
+        <li><a href="index.html#departments" class="nav-link">Ekibimiz</a></li>
+        <li><a href="index.html#activities" class="nav-link">Faaliyetler</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- Detail Container Section -->
+  <section class="section" style="margin-top: 100px; min-height: 80vh;">
+    <div class="app-container">
+      
+      <!-- Back button and Breadcrumbs -->
+      <div style="margin-bottom: 24px;">
+        <a href="index.html#researches" class="btn btn-secondary" style="padding: 8px 16px; display: inline-flex; align-items: center; gap: 8px; width: fit-content;">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Araştırmalara Dön</span>
+        </a>
+      </div>
+
+      <div class="research-detail-wrapper" id="research-detail-wrapper" style="display: none;">
+        <!-- Header section with title and tags -->
+        <div class="detail-header" style="margin-bottom: 30px; border-bottom: 1px solid rgba(133, 183, 235, 0.1); padding-bottom: 24px;">
+          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 12px; color: var(--text-pale); font-size: 0.9rem;">
+            <i class="fa-regular fa-calendar"></i>
+            <span id="detail-date">16 Haziran 2026</span>
+          </div>
+          <h1 id="detail-title" style="font-size: 2.25rem; font-weight: 800; color: var(--text-white); margin-bottom: 16px; line-height: 1.25;">Yükleniyor...</h1>
+          <div class="research-card-tags" id="detail-tags" style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <!-- Tags dynamic -->
+          </div>
+        </div>
+
+        <!-- Section Navigation Tabs -->
+        <div class="modal-tabs-nav" id="detail-tabs-nav" style="margin-bottom: 30px;">
+          <button type="button" class="modal-tab-btn active" onclick="switchDetailTab('detail-tab-content-text', this)">
+            <i class="fa-solid fa-book-open"></i> Rapor İçeriği
+          </button>
+          <button type="button" class="modal-tab-btn" id="detail-btn-gallery" onclick="switchDetailTab('detail-tab-content-gallery', this)">
+            <i class="fa-solid fa-images"></i> Görsel Bulgular
+          </button>
+          <button type="button" class="modal-tab-btn" id="detail-btn-charts" onclick="switchDetailTab('detail-tab-content-charts', this)">
+            <i class="fa-solid fa-chart-pie"></i> Veri Dashboard'u
+          </button>
+          <button type="button" class="modal-tab-btn" id="detail-btn-files" onclick="switchDetailTab('detail-tab-content-files', this)">
+            <i class="fa-solid fa-paperclip"></i> Bulgular & Ekler
+          </button>
+        </div>
+
+        <!-- Tab Content Areas -->
+        <!-- Tab 1: Text Report -->
+        <div class="modal-tab-pane active-pane" id="detail-tab-content-text">
+          <div class="modal-content-area" id="detail-research-content" style="font-size: 1.05rem; line-height: 1.8; color: var(--text-pale);">
+            <!-- Content dynamic -->
+          </div>
+          <!-- Contributors Section -->
+          <div id="detail-research-contributors-section" style="margin-top: 30px; display: none;">
+            <h3 style="color: var(--light-blue); margin-top: 24px; margin-bottom: 16px; font-weight: 700; font-size: 1.25rem; border-bottom: 1px solid rgba(133, 183, 235, 0.1); padding-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+              <i class="fa-solid fa-users"></i> Araştırmaya Katkı Sunanlar
+            </h3>
+            <div id="detail-research-contributors-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 15px; margin-top: 15px;">
+              <!-- Contributors render here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Gallery -->
+        <div class="modal-tab-pane" id="detail-tab-content-gallery" style="display: none;">
+          <div class="modal-gallery-grid" id="detail-research-gallery">
+            <!-- Gallery images dynamic -->
+          </div>
+        </div>
+
+        <!-- Tab 3: Charts -->
+        <div class="modal-tab-pane" id="detail-tab-content-charts" style="display: none;">
+          <div class="modal-charts-container" id="detail-research-charts">
+            <!-- Charts dynamic -->
+          </div>
+        </div>
+
+        <!-- Tab 4: Attachments -->
+        <div class="modal-tab-pane" id="detail-tab-content-files" style="display: none;">
+          <div class="modal-attachments-grid" id="detail-research-attachments">
+            <!-- Files dynamic -->
+          </div>
+        </div>
+
+        <!-- PDF Download Button (If report has attachments) -->
+        <div style="margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(133, 183, 235, 0.1); display: flex; justify-content: space-between; align-items: center;" id="detail-footer-actions">
+          <button class="btn btn-primary" id="detail-btn-download" style="display: none;">
+            <i class="fa-solid fa-file-pdf"></i>
+            <span>Raporu PDF İndir</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Error State -->
+      <div id="detail-error" style="display: none; text-align: center; padding: 60px 20px; color: var(--text-pale);">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--accent-blue-2); margin-bottom: 20px;"></i>
+        <h2>Araştırma bulunamadı.</h2>
+        <p style="margin-top: 10px;">Aradığınız araştırma silinmiş veya erişilemez olabilir.</p>
+        <a href="index.html#researches" class="btn btn-primary" style="margin-top: 20px; display: inline-block;">Araştırmalara Geri Dön</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer Section -->
+  <footer class="footer-section">
+    <div class="app-container footer-grid">
+      <div>
+        <div class="logo-link" style="pointer-events: none; margin-bottom: 16px;">
+          <div class="logo-icon-box">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <span>Öğrenci Deneyimleri</span>
+        </div>
+        <p class="footer-desc">Üniversite öğrencilerinin istek, arzu ve şikayetlerini bilimsel yöntemlerle saptayan ve açık erişim ilkesiyle raporlaştıran bağımsız araştırma platformu.</p>
+        <div class="footer-socials">
+          <a href="https://www.instagram.com/ogrenci.deneyimleri?igsh=MThuYXdzaWI4cnZqeg==" target="_blank" class="social-icon" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+          <a href="https://x.com/ODeneyimleri" target="_blank" class="social-icon" aria-label="Twitter/X"><i class="fa-brands fa-x-twitter"></i></a>
+          <a href="https://www.linkedin.com/company/-renci-deneyimleri/" target="_blank" class="social-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+          <a href="mailto:ogrencideneyimleriiletisim@ogrencideneyimleri2024.com" class="social-icon" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+          <a href="https://forms.gle/y4AiF9As42FKdw8m8" target="_blank" class="social-icon" aria-label="Başvuru Formu"><i class="fa-solid fa-file-signature"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Hızlı Bağlantılar</h4>
+        <ul class="footer-links">
+          <li><a href="index.html#home">Anasayfa</a></li>
+          <li><a href="index.html#about">Hakkımızda</a></li>
+          <li><a href="index.html#researches">Araştırmalar</a></li>
+          <li><a href="index.html#departments">Ekibimiz</a></li>
+          <li><a href="index.html#activities">Faaliyetlerimiz</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-title">Yasal & İdari</h4>
+        <ul class="footer-links">
+          <li><a href="javascript:void(0)" onclick="openLegalModal('kvkk')">KVKK Aydınlatma Metni</a></li>
+          <li><a href="javascript:void(0)" onclick="openLegalModal('cerez')">Çerez Politikası</a></li>
+          <li><a href="admin.html" class="btn btn-secondary btn-admin-link" style="margin-top: 10px; width: fit-content; padding: 6px 12px; font-size: 0.8rem;"><i class="fa-solid fa-lock" style="margin-right: 4px;"></i> Yönetim Paneli</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="app-container footer-bottom">
+      <p>&copy; 2026 Öğrenci Deneyimleri. Tüm Hakları Saklıdır.</p>
+      <p>Independent Academic Research & Analysis Platform</p>
+    </div>
+  </footer>
+
+  <!-- Legal Modal -->
+  <div class="modal-overlay" id="legal-modal">
+    <div class="modal-container" style="max-width: 800px; width: calc(100% - 30px); background: var(--bg-medium); border: var(--border-glow); border-radius: var(--radius-md); padding: 24px;">
+      <div class="modal-header" style="border-bottom: 1px solid rgba(133, 183, 235, 0.05); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="modal-title" id="legal-modal-title" style="font-weight: 800; color: var(--light-blue); font-size: 1.25rem; margin: 0;">Yasal Metin</h3>
+        <button class="modal-close" onclick="closeLegalModal()" style="background: none; border: none; color: var(--text-pale); font-size: 1.25rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding: 0;">
+        <div class="modal-content-area" id="legal-modal-body-content" style="padding: 10px; color: var(--text-pale); max-height: 500px; overflow-y: auto; line-height: 1.7; font-size: 0.95rem;">
+          <!-- Content populated from legal-data.js -->
+        </div>
+        <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+          <button class="btn btn-primary" onclick="closeLegalModal()">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="modal-overlay" id="search-modal">
+    <div class="modal-container" style="max-width: 650px; width: calc(100% - 30px); background: var(--bg-medium); border: var(--border-glow); border-radius: var(--radius-md); padding: 24px;">
+      <div class="modal-header" style="border-bottom: 1px solid rgba(133, 183, 235, 0.05); padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <h3 class="modal-title" style="font-weight: 800; color: var(--light-blue); font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 8px;">
+          <i class="fa-solid fa-magnifying-glass"></i> Platformda Arama Yap
+        </h3>
+        <button class="modal-close" onclick="closeSearchModal()" style="background: none; border: none; color: var(--text-pale); font-size: 1.25rem; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" style="padding: 0;">
+        <div class="search-input-wrapper" style="position: relative; margin-bottom: 20px;">
+          <input type="text" id="search-input" class="form-control" placeholder="Araştırma, ekip üyesi veya faaliyet arayın..." style="width: 100%; padding: 14px 20px 14px 45px; font-size: 1rem; border-radius: var(--radius-sm); border: 1px solid rgba(133, 183, 235, 0.15); background: rgba(5, 11, 20, 0.6); color: var(--text-white);" autocomplete="off">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-pale); font-size: 1rem;"></i>
+        </div>
+        <div class="search-results-area" id="search-results-area" style="max-height: 400px; overflow-y: auto; padding-right: 5px;">
+          <div style="text-align: center; color: var(--text-pale); padding: 40px 20px;">
+            <i class="fa-solid fa-search" style="font-size: 2.5rem; color: var(--accent-blue-2); margin-bottom: 15px; display: block;"></i>
+            <span>Bulmak istediğiniz içeriği yazın...</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Main Logic -->
+  <script src="app.js"></script>
+  <script src="legal-data.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Mobile Nav Toggle
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const navMenu = document.getElementById('nav-menu');
+      if (mobileToggle && navMenu) {
+        mobileToggle.addEventListener('click', () => {
+          navMenu.classList.toggle('mobile-open');
+        });
+      }
+
+      // 1. Fetch Research Details
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get('id');
+
+      if (!id) {
+        document.getElementById('detail-error').style.display = 'block';
+        return;
+      }
+
+      const researches = db.getResearches();
+      const r = researches.find(item => item.id === id);
+
+      if (!r || r.isDraft) {
+        document.getElementById('detail-error').style.display = 'block';
+        return;
+      }
+
+      // Show details block
+      document.getElementById('research-detail-wrapper').style.display = 'block';
+
+      // Populate details
+      document.title = `${r.title} | Öğrenci Deneyimleri`;
+      document.getElementById('detail-title').innerText = r.title;
+      document.getElementById('detail-date').innerText = r.date;
+      
+      const tagsContainer = document.getElementById('detail-tags');
+      tagsContainer.innerHTML = (r.tags || []).map(t => `<span class="research-card-tag">${t}</span>`).join('');
+
+      // Formatted content (simple Markdown)
+      let formattedContent = r.content
+        .replace(/### (.*?)\n/g, '<h3 style="color: var(--light-blue); margin-top: 24px; margin-bottom: 12px; font-weight: 700; font-size: 1.25rem;">$1</h3>')
+        .replace(/- \*\*(.*?)\*\*(.*?)\n/g, '<li style="margin-left: 20px; margin-bottom: 8px;"><strong>$1</strong>$2</li>')
+        .replace(/\n\n/g, '</p><p style="margin-bottom: 16px;">');
+      
+      document.getElementById('detail-research-content').innerHTML = `<p style="margin-bottom: 16px;">${formattedContent}</p>`;
+
+      // Render Contributors
+      const contribSection = document.getElementById('detail-research-contributors-section');
+      const contribList = document.getElementById('detail-research-contributors-list');
+      const team = db.getTeam();
+      if (r.contributors && r.contributors.length > 0 && contribSection && contribList) {
+        contribSection.style.display = 'block';
+        contribList.innerHTML = r.contributors.map(c => {
+          const member = team.find(t => t.id === c.memberId);
+          if (!member) return '';
+          
+          let avatarHtml = `<div class="team-avatar" style="width: 40px; height: 40px; font-size: 0.9rem; margin: 0; display: flex; align-items: center; justify-content: center; background: var(--accent-blue-1); color: var(--text-white); border-radius: 50%; font-weight: bold;">${member.name.split(' ').map(n=>n[0]).join('')}</div>`;
+          if (member.avatar && !member.avatar.includes('profilsiz.jpg')) {
+            avatarHtml = `<img src="${member.avatar}" alt="${member.name}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">`;
+          }
+          
+          return `
+            <a href="index.html?showMember=${member.id}" style="display: flex; align-items: center; gap: 12px; background: rgba(13, 31, 56, 0.4); padding: 12px; border-radius: var(--radius-sm); border: 1px solid rgba(133, 183, 235, 0.08); text-decoration: none; transition: var(--transition-fast);" class="research-contributor-card">
+              ${avatarHtml}
+              <div style="display: flex; flex-direction: column; text-align: left;">
+                <span style="color: var(--text-white); font-weight: 700; font-size: 0.9rem;">${member.name}</span>
+                <span style="color: var(--light-blue); font-size: 0.8rem;">${c.role}</span>
+              </div>
+            </a>
+          `;
+        }).filter(x => x !== '').join('');
+      } else if (contribSection) {
+        contribSection.style.display = 'none';
+      }
+
+      // Check content tabs
+      const hasGallery = r.gallery && r.gallery.length > 0;
+      const hasCharts = r.charts && r.charts.length > 0;
+      const hasFiles = r.attachments && r.attachments.length > 0;
+
+      document.getElementById('detail-btn-gallery').style.display = hasGallery ? 'inline-flex' : 'none';
+      document.getElementById('detail-btn-charts').style.display = hasCharts ? 'inline-flex' : 'none';
+      document.getElementById('detail-btn-files').style.display = hasFiles ? 'inline-flex' : 'none';
+
+      // Render Gallery
+      const galleryContainer = document.getElementById('detail-research-gallery');
+      if (hasGallery) {
+        galleryContainer.innerHTML = r.gallery.map(img => `
+          <div class="modal-gallery-item">
+            <img src="${img}" alt="Bulgu Görseli">
+          </div>
+        `).join('');
+      }
+
+      // Render Charts
+      window.detailChartInstances = [];
+      const chartsContainer = document.getElementById('detail-research-charts');
+      chartsContainer.innerHTML = '';
+      if (hasCharts) {
+        r.charts.forEach((c, idx) => {
+          const chartWrapper = document.createElement('div');
+          chartWrapper.className = 'modal-chart-wrapper';
+          chartWrapper.innerHTML = `
+            <h4>${c.title}</h4>
+            <div class="chart-canvas-container" style="position: relative; height: 300px; width: 100%;">
+              <canvas id="detail-chart-canvas-${idx}"></canvas>
+            </div>
+          `;
+          chartsContainer.appendChild(chartWrapper);
+          
+          setTimeout(() => {
+            const canvas = document.getElementById(`detail-chart-canvas-${idx}`);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            
+            let bgColors = ['rgba(24, 95, 165, 0.5)', 'rgba(133, 183, 235, 0.5)', 'rgba(15, 34, 61, 0.5)', 'rgba(20, 47, 84, 0.5)', 'rgba(16, 185, 129, 0.5)'];
+            let borderColors = ['#185FA5', '#85B7EB', '#0f223d', '#142f54', '#10b981'];
+            
+            const chartInstance = new Chart(ctx, {
+              type: c.type || 'bar',
+              data: {
+                labels: c.labels,
+                datasets: [{
+                  data: c.values,
+                  backgroundColor: c.type === 'bar' || c.type === 'line' ? 'rgba(133, 183, 235, 0.45)' : bgColors,
+                  borderColor: c.type === 'bar' || c.type === 'line' ? '#85B7EB' : borderColors,
+                  borderWidth: 1.5,
+                  borderRadius: c.type === 'bar' ? 6 : 0
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: c.type === 'bar' || c.type === 'line' ? {
+                  y: {
+                    beginAtZero: true,
+                    ticks: { color: '#b8cce4', precision: 0 },
+                    grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                  },
+                  x: {
+                    ticks: { color: '#b8cce4' },
+                    grid: { display: false }
+                  }
+                } : {},
+                plugins: {
+                  legend: {
+                    display: c.type !== 'bar' && c.type !== 'line',
+                    position: 'right',
+                    labels: { color: '#b8cce4', boxWidth: 10, font: { size: 11 } }
+                  }
+                }
+              }
+            });
+            window.detailChartInstances.push(chartInstance);
+          }, 60);
+        });
+      }
+
+      // Render Attachments
+      const attachmentsContainer = document.getElementById('detail-research-attachments');
+      if (hasFiles) {
+        attachmentsContainer.innerHTML = r.attachments.map(att => {
+          let iconClass = 'fa-link';
+          let badgeClass = 'att-badge-link';
+          let badgeText = 'Bağlantı';
+          
+          if (att.fileName) {
+            if (att.fileName.endsWith('.xlsx') || att.fileName.endsWith('.xls') || att.fileName.endsWith('.csv')) {
+              iconClass = 'fa-file-excel';
+              badgeClass = 'att-badge-excel';
+              badgeText = 'Excel';
+            } else if (att.fileName.endsWith('.pdf')) {
+              iconClass = 'fa-file-pdf';
+              badgeClass = 'att-badge-pdf';
+              badgeText = 'PDF';
+            } else {
+              iconClass = 'fa-file-lines';
+              badgeClass = 'att-badge-doc';
+              badgeText = 'Belge';
+            }
+          }
+          
+          const downloadAttr = att.fileName ? `download="${att.fileName}"` : 'target="_blank"';
+          
+          return `
+            <a href="${att.fileUrl}" ${downloadAttr} class="modal-attachment-card">
+              <div class="att-card-left">
+                <i class="fa-solid ${iconClass} att-card-icon"></i>
+              </div>
+              <div class="att-card-right">
+                <span class="att-card-title">${att.title}</span>
+                <span class="att-card-badge ${badgeClass}">${badgeText}</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+
+        // Find first PDF attachment and bind to top download button
+        const firstPdf = r.attachments.find(att => att.fileName && att.fileName.endsWith('.pdf'));
+        if (firstPdf) {
+          const dlBtn = document.getElementById('detail-btn-download');
+          dlBtn.style.display = 'inline-flex';
+          dlBtn.onclick = () => {
+            const tempLink = document.createElement('a');
+            tempLink.href = firstPdf.fileUrl;
+            tempLink.download = firstPdf.fileName;
+            tempLink.click();
+          };
+        }
+      }
+
+      // Switch Tab function
+      window.switchDetailTab = function(tabId, btn) {
+        document.querySelectorAll('.modal-tab-pane').forEach(pane => {
+          pane.style.display = 'none';
+          pane.classList.remove('active-pane');
+        });
+        
+        const activePane = document.getElementById(tabId);
+        if (activePane) {
+          activePane.style.display = 'block';
+          activePane.classList.add('active-pane');
+        }
+        
+        document.querySelectorAll('#detail-tabs-nav .modal-tab-btn').forEach(b => {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+      };
+
+      // 2. Legal Modal Logic
+      const legalModal = document.getElementById('legal-modal');
+      const legalModalTitle = document.getElementById('legal-modal-title');
+      const legalModalBody = document.getElementById('legal-modal-body-content');
+
+      window.openLegalModal = function(type) {
+        if (!legalModal || !legalModalTitle || !legalModalBody) return;
+        
+        if (type === 'kvkk') {
+          legalModalTitle.innerText = 'KVKK Aydınlatma Metni';
+          legalModalBody.innerHTML = legalTexts.kvkk;
+        } else if (type === 'cerez') {
+          legalModalTitle.innerText = 'Çerez Politikası';
+          legalModalBody.innerHTML = legalTexts.cerez;
+        }
+        legalModal.classList.add('active');
+      };
+
+      window.closeLegalModal = function() {
+        if (legalModal) {
+          legalModal.classList.remove('active');
+        }
+      };
+
+      if (legalModal) {
+        legalModal.addEventListener('click', (e) => {
+          if (e.target === legalModal) {
+            closeLegalModal();
+          }
+        });
+      }
+
+      // 3. Search Modal Handlers for research.html
+      const searchModal = document.getElementById('search-modal');
+      const searchInput = document.getElementById('search-input');
+      const searchResultsArea = document.getElementById('search-results-area');
+
+      window.openSearchModal = function() {
+        if (searchModal) {
+          searchModal.classList.add('active');
+          if (searchInput) {
+            searchInput.value = '';
+            searchInput.focus();
+          }
+          renderSearchResults('');
+        }
+      };
+
+      window.closeSearchModal = function() {
+        if (searchModal) {
+          searchModal.classList.remove('active');
+        }
+      };
+
+      if (searchModal) {
+        searchModal.addEventListener('click', (e) => {
+          if (e.target === searchModal) {
+            closeSearchModal();
+          }
+        });
+      }
+
+      function highlightText(text, query) {
+        if (!query) return text;
+        const escaped = query.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const regex = new RegExp(`(${escaped})`, 'gi');
+        return text.replace(regex, '<span class="search-highlight">$1</span>');
+      }
+
+      function renderSearchResults(query) {
+        if (!searchResultsArea) return;
+        query = query.trim().toLowerCase();
+
+        if (!query) {
+          searchResultsArea.innerHTML = `
+            <div style="text-align: center; color: var(--text-pale); padding: 40px 20px;">
+              <i class="fa-solid fa-search" style="font-size: 2.5rem; color: var(--accent-blue-2); margin-bottom: 15px; display: block;"></i>
+              <span>Araştırmak istediğiniz kelimeyi girin...</span>
+            </div>
+          `;
+          return;
+        }
+
+        const researches = db.getResearches().filter(r => !r.isDraft);
+        const team = db.getTeam();
+        const activities = db.getActivities();
+
+        const matchedRes = researches.filter(r => 
+          r.title.toLowerCase().includes(query) || 
+          r.summary.toLowerCase().includes(query) || 
+          (r.tags && r.tags.some(t => t.toLowerCase().includes(query)))
+        );
+
+        const matchedTeam = team.filter(m => 
+          m.name.toLowerCase().includes(query) || 
+          m.title.toLowerCase().includes(query) || 
+          m.department.toLowerCase().includes(query) || 
+          (m.desc && m.desc.toLowerCase().includes(query))
+        );
+
+        const matchedAct = activities.filter(a => 
+          a.name.toLowerCase().includes(query) || 
+          a.description.toLowerCase().includes(query)
+        );
+
+        const totalMatches = matchedRes.length + matchedTeam.length + matchedAct.length;
+
+        if (totalMatches === 0) {
+          searchResultsArea.innerHTML = `
+            <div style="text-align: center; color: var(--text-pale); padding: 40px 20px;">
+              <i class="fa-solid fa-magnifying-glass-blur" style="font-size: 2.5rem; color: var(--accent-blue-2); margin-bottom: 15px; display: block;"></i>
+              <span>Aramanızla eşleşen sonuç bulunamadı.</span>
+            </div>
+          `;
+          return;
+        }
+
+        let html = '';
+
+        if (matchedRes.length > 0) {
+          html += `<div class="search-result-category-title"><i class="fa-solid fa-file-invoice"></i> Araştırmalar (${matchedRes.length})</div>`;
+          html += matchedRes.map(r => `
+            <div class="search-result-item" onclick="closeSearchModal(); window.location.href='research.html?id=${r.id}'">
+              <div class="search-result-icon"><i class="${r.icon || 'fa-solid fa-file-invoice'}"></i></div>
+              <div class="search-result-info">
+                <span class="search-result-title">${highlightText(r.title, query)}</span>
+                <span class="search-result-desc">${highlightText(r.summary, query)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (matchedTeam.length > 0) {
+          html += `<div class="search-result-category-title"><i class="fa-solid fa-users"></i> Ekip Üyeleri (${matchedTeam.length})</div>`;
+          html += matchedTeam.map(m => `
+            <div class="search-result-item" onclick="closeSearchModal(); window.location.href='index.html?showMember=${m.id}'">
+              <div class="search-result-icon"><i class="fa-solid fa-user"></i></div>
+              <div class="search-result-info">
+                <span class="search-result-title">${highlightText(m.name, query)}</span>
+                <span class="search-result-desc">${highlightText(m.title + ' — ' + m.department + ' Departmanı', query)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        if (matchedAct.length > 0) {
+          html += `<div class="search-result-category-title"><i class="fa-solid fa-calendar-day"></i> Faaliyetler (${matchedAct.length})</div>`;
+          html += matchedAct.map(a => `
+            <div class="search-result-item" onclick="closeSearchModal(); window.location.href='index.html?showActivity=${a.id}'">
+              <div class="search-result-icon"><i class="fa-solid fa-calendar-check"></i></div>
+              <div class="search-result-info">
+                <span class="search-result-title">${highlightText(a.name, query)}</span>
+                <span class="search-result-desc">${highlightText(a.description, query)}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        searchResultsArea.innerHTML = html;
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          renderSearchResults(e.target.value);
+        });
+      }
+    });
+  </script>
+</body>
+</html>

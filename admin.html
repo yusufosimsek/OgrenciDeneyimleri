@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetim Paneli | Öğrenci Deneyimleri</title>
+  <link rel="icon" href="assets/img/od_logo_solo_yalin.png">
+  <!-- FontAwesome & Custom CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Chart.js for Dashboards -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Passcode Gateway Screen -->
+  <div class="login-screen" id="login-gateway">
+    <div class="login-card">
+      <div class="login-logo">
+        <i class="fa-solid fa-hourglass-half"></i>
+        <span>Öğrenci Deneyimleri</span>
+      </div>
+      <p class="login-subtitle">Devam etmek için yönetici parolasını girin</p>
+      
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label" for="passcode-input">Parola</label>
+          <input type="password" id="passcode-input" class="form-control" placeholder="••••••••" required autofocus>
+          <div class="form-error" id="login-error-msg">Geçersiz parola! Tekrar deneyin.</div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Giriş Yap
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Panel Dashboard Wrapper -->
+  <div class="admin-container" id="admin-dashboard" style="display: none;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="admin-logo">
+        <i class="fa-solid fa-hourglass-half"></i>
+        <span>Yönetim Paneli</span>
+      </div>
+      
+      <nav>
+        <ul class="admin-nav">
+          <li>
+            <button class="admin-nav-btn active" data-target="panel-overview">
+              <i class="fa-solid fa-chart-pie"></i> Kontrol Paneli
+            </button>
+          </li>
+          <li>
+            <button class="admin-nav-btn" data-target="panel-researches">
+              <i class="fa-solid fa-file-invoice"></i> Araştırmalar
+            </button>
+          </li>
+          <li>
+            <button class="admin-nav-btn" data-target="panel-team">
+              <i class="fa-solid fa-users"></i> Ekip Üyeleri
+            </button>
+          </li>
+          <li>
+            <button class="admin-nav-btn" data-target="panel-activities">
+              <i class="fa-solid fa-calendar-days"></i> Faaliyetler
+            </button>
+          </li>
+          <li>
+            <button class="admin-nav-btn" data-target="panel-settings">
+              <i class="fa-solid fa-sliders"></i> Genel Ayarlar & Stats
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="admin-user">
+        <div class="admin-user-avatar">AD</div>
+        <div class="admin-user-info">
+          <span class="admin-username">Yönetici</span>
+          <span class="admin-logout" onclick="handleLogout()">Güvenli Çıkış</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="admin-main">
+      
+      <!-- Panel 0: Overview Dashboard -->
+      <section class="admin-panel-content active" id="panel-overview">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <h2>Genel Özet & Kontrol Paneli</h2>
+            <p>Araştırma, ekip ve faaliyetlerinizin genel durumunu grafiklerle inceleyin.</p>
+          </div>
+        </div>
+        
+        <!-- Overview Stats Cards -->
+        <div class="overview-stats-grid">
+          <div class="overview-stat-card card-gradient-1">
+            <div class="stat-card-icon"><i class="fa-solid fa-file-invoice"></i></div>
+            <div class="stat-card-info">
+              <span class="stat-card-num" id="overview-count-researches">0</span>
+              <span class="stat-card-label">Toplam Araştırma</span>
+            </div>
+          </div>
+          <div class="overview-stat-card card-gradient-2">
+            <div class="stat-card-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-card-info">
+              <span class="stat-card-num" id="overview-count-team">0</span>
+              <span class="stat-card-label">Ekip Üyeleri</span>
+            </div>
+          </div>
+          <div class="overview-stat-card card-gradient-3">
+            <div class="stat-card-icon"><i class="fa-solid fa-calendar-days"></i></div>
+            <div class="stat-card-info">
+              <span class="stat-card-num" id="overview-count-activities">0</span>
+              <span class="stat-card-label">Toplam Faaliyet</span>
+            </div>
+          </div>
+          <div class="overview-stat-card card-gradient-4">
+            <div class="stat-card-icon"><i class="fa-solid fa-street-view"></i></div>
+            <div class="stat-card-info">
+              <span class="stat-card-num" id="overview-count-students">0</span>
+              <span class="stat-card-label">Ulaşılan Öğrenci</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overview Charts -->
+        <div class="overview-charts-grid">
+          <div class="overview-chart-card">
+            <h3>Araştırma Etiket Dağılımı</h3>
+            <div class="chart-container">
+              <canvas id="overview-tags-chart"></canvas>
+            </div>
+          </div>
+          <div class="overview-chart-card">
+            <h3>Ekip Departman Dağılımı</h3>
+            <div class="chart-container">
+              <canvas id="overview-dept-chart"></canvas>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Summary & Quick Actions -->
+        <div class="overview-summary-row">
+          <div class="summary-list-card">
+            <h3>Son Eklenen Araştırmalar</h3>
+            <ul class="summary-list" id="overview-recent-researches">
+              <!-- Filled dynamically -->
+            </ul>
+          </div>
+          <div class="summary-list-card">
+            <h3>Hızlı İşlemler</h3>
+            <div class="quick-actions-box">
+              <button class="btn btn-primary" onclick="switchToTab('panel-researches'); openResearchEditor();">
+                <i class="fa-solid fa-plus"></i> Yeni Araştırma Ekle
+              </button>
+              <button class="btn btn-secondary" onclick="switchToTab('panel-team'); openTeamEditor();">
+                <i class="fa-solid fa-user-plus"></i> Yeni Üye Ekle
+              </button>
+              <button class="btn btn-secondary" onclick="switchToTab('panel-activities'); openActivityEditor();">
+                <i class="fa-solid fa-calendar-plus"></i> Yeni Faaliyet Ekle
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 1: Researches -->
+      <section class="admin-panel-content" id="panel-researches">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <h2>Araştırma Yönetimi</h2>
+            <p>Platformda yayınlanan bilimsel araştırmaları ekleyin, düzenleyin veya kaldırın.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openResearchEditor()">
+            <i class="fa-solid fa-plus"></i> Yeni Araştırma Ekle
+          </button>
+        </div>
+
+        <!-- Research Table -->
+        <div class="crud-list-wrapper" id="research-table-wrapper">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>İkon</th>
+                  <th>Başlık</th>
+                  <th>Etiketler</th>
+                  <th>Tarih</th>
+                  <th>Durum</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="research-list-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Research Add/Edit Editor Form (Hidden by default) -->
+        <div id="research-editor-form" style="display: none; animation: fade-in-up 0.4s ease;">
+          <h3 class="editor-main-title" id="research-editor-title" style="margin-bottom: 20px; font-weight: 800;">Araştırma Ekle</h3>
+          
+          <form id="r-form" onsubmit="saveResearchData(event)">
+            <input type="hidden" id="r-id">
+            
+            <!-- Editor Nav Tabs -->
+            <div class="editor-tabs-nav">
+              <button type="button" class="editor-tab-btn active" onclick="switchEditorTab('tab-r-basic', this)">
+                <i class="fa-solid fa-circle-info"></i> 1. Temel Bilgiler
+              </button>
+              <button type="button" class="editor-tab-btn" onclick="switchEditorTab('tab-r-gallery', this)">
+                <i class="fa-solid fa-images"></i> 2. Görseller & Galeri
+              </button>
+              <button type="button" class="editor-tab-btn" onclick="switchEditorTab('tab-r-charts', this)">
+                <i class="fa-solid fa-chart-column"></i> 3. Veri Dashboard'u (Grafikler)
+              </button>
+              <button type="button" class="editor-tab-btn" onclick="switchEditorTab('tab-r-files', this)">
+                <i class="fa-solid fa-folder-open"></i> 4. Bulgular & Belgeler
+              </button>
+              <button type="button" class="editor-tab-btn" onclick="switchEditorTab('tab-r-contributors', this)">
+                <i class="fa-solid fa-people-group"></i> 5. Katkı Sağlayanlar
+              </button>
+            </div>
+
+            <!-- Tab 1: Temel Bilgiler -->
+            <div class="editor-tab-content active-content" id="tab-r-basic">
+              <div class="editor-grid">
+                <div class="editor-card">
+                  <h4 class="editor-card-title-sub">Temel Rapor İçeriği</h4>
+                  
+                  <div class="form-group">
+                    <label class="form-label" for="r-title">Araştırma Başlığı</label>
+                    <input type="text" id="r-title" class="form-control" placeholder="Örn: Üniversite Öğrencilerinin Barınma Problemleri" required>
+                  </div>
+
+                  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px;">
+                    <div class="form-group">
+                      <label class="form-label" for="r-date">Yayın Tarihi</label>
+                      <input type="date" id="r-date" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="r-tags">Etiketler (Virgülle Ayırın)</label>
+                      <input type="text" id="r-tags" class="form-control" placeholder="Örn: İstanbul Ü., Nicel, Sosyoloji" required>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="r-status">Durum</label>
+                      <select id="r-status" class="form-control">
+                        <option value="published">Yayınlandı (Aktif)</option>
+                        <option value="draft">Taslak (Gizli)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">İkon Seçimi</label>
+                    <div class="icon-selector-grid" id="r-icon-picker">
+                      <!-- Loaded dynamically -->
+                    </div>
+                    <input type="hidden" id="r-icon" value="fa-solid fa-graduation-cap">
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="r-summary">Özet Açıklama (Kart Metni)</label>
+                    <textarea id="r-summary" class="form-control" rows="3" placeholder="Araştırmanın kart üzerinde görünecek kısa bir özeti..." required></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="r-content">Detaylı Rapor İçeriği (Markdown Formatında)</label>
+                    <p style="font-size: 0.75rem; color: var(--light-blue); margin-bottom: 5px;">
+                      Not: Alt başlıklar için <code>### Başlık</code>, liste öğeleri için satır başına <code>- **Kalın Yazı** Açıklama</code> kullanabilirsiniz.
+                    </p>
+                    <textarea id="r-content" class="form-control" rows="12" placeholder="### Giriş&#10;Bu araştırmada...&#10;&#10;### Bulgular&#10;- **Ekonomik Durum** Öğrencilerin %60'ı..." required></textarea>
+                  </div>
+                </div>
+
+                <!-- Cover Image Card -->
+                <div class="editor-card" style="height: fit-content;">
+                  <h4 class="editor-card-title-sub">Kapak Görseli</h4>
+                  <div class="form-group">
+                    <div class="file-upload-zone">
+                      <i class="fa-solid fa-cloud-arrow-up file-upload-icon"></i>
+                      <span class="file-upload-text">Görsel seçmek için tıklayın</span>
+                      <input type="file" id="r-file-upload" accept="image/*" onchange="previewImage(this, 'r-img-preview')">
+                    </div>
+                    <img id="r-img-preview" class="file-upload-preview" alt="Kapak Önizleme">
+                    <input type="hidden" id="r-image-data">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Görseller & Galeri -->
+            <div class="editor-tab-content" id="tab-r-gallery" style="display: none;">
+              <div class="editor-card">
+                <h4 class="editor-card-title-sub">Çoklu Görsel Yükleyici (Galeri)</h4>
+                <p style="font-size: 0.8rem; color: var(--text-pale); margin-bottom: 20px;">Araştırmayla ilgili görsel bulguları, saha fotoğraflarını ve diyagramları buradan ekleyin.</p>
+                
+                <div class="form-group">
+                  <div class="file-upload-zone">
+                    <i class="fa-solid fa-images file-upload-icon" style="font-size: 2rem; color: var(--light-blue); margin-bottom: 8px;"></i>
+                    <span class="file-upload-text">Galeri için birden fazla görsel seçin</span>
+                    <input type="file" id="r-gallery-upload" accept="image/*" multiple onchange="handleGalleryUpload(this)">
+                  </div>
+                </div>
+                
+                <div class="gallery-preview-grid" id="r-gallery-preview-container">
+                  <!-- Gallery previews populated dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 3: Veri Dashboard'u (Grafikler) -->
+            <div class="editor-tab-content" id="tab-r-charts" style="display: none;">
+              <div class="editor-card">
+                <h4 class="editor-card-title-sub">Veri Grafikleri Tanımlama (Dashboard)</h4>
+                <p style="font-size: 0.8rem; color: var(--text-pale); margin-bottom: 20px;">Ziyaretçilere sunulacak anket veya istatistik grafiklerini tanımlayın.</p>
+                
+                <div class="chart-editor-layout">
+                  <!-- Left Panel: Chart List -->
+                  <div class="chart-list-pane">
+                    <span class="form-label">Grafik Listesi</span>
+                    <div id="r-chart-list-items" class="chart-list-items-container">
+                      <!-- Filled dynamically -->
+                    </div>
+                    <button type="button" class="btn btn-secondary" style="width: 100%; margin-top: 12px; font-size: 0.85rem;" onclick="addNewChartConfig()">
+                      <i class="fa-solid fa-plus"></i> Yeni Grafik Ekle
+                    </button>
+                  </div>
+                  
+                  <!-- Right Panel: Active Chart Details -->
+                  <div class="chart-details-pane" id="r-chart-details-pane" style="display: none;">
+                    <input type="hidden" id="edit-chart-index">
+                    
+                    <div class="form-group">
+                      <label class="form-label" for="edit-chart-title">Grafik Başlığı</label>
+                      <input type="text" id="edit-chart-title" class="form-control" placeholder="Örn: Barınma Memnuniyeti (%)">
+                    </div>
+                    
+                    <div class="form-group">
+                      <label class="form-label" for="edit-chart-type">Grafik Türü</label>
+                      <select id="edit-chart-type" class="form-control">
+                        <option value="bar">Sütun Grafiği (Bar)</option>
+                        <option value="pie">Pasta Grafiği (Pie)</option>
+                        <option value="doughnut">Halka Grafiği (Doughnut)</option>
+                        <option value="line">Çizgi Grafiği (Line)</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-group">
+                      <label class="form-label">Veri Segmentleri</label>
+                      <div class="chart-data-table-wrapper">
+                        <table class="chart-data-table">
+                          <thead>
+                            <tr>
+                              <th>Etiket (Label)</th>
+                              <th>Değer (Value)</th>
+                              <th>İşlem</th>
+                            </tr>
+                          </thead>
+                          <tbody id="edit-chart-data-tbody">
+                            <!-- Filled dynamically -->
+                          </tbody>
+                        </table>
+                      </div>
+                      <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.75rem; margin-top: 10px;" onclick="addChartDataRow()">
+                        <i class="fa-solid fa-plus"></i> Veri Satırı Ekle
+                      </button>
+                    </div>
+                    
+                    <button type="button" class="btn btn-primary" style="padding: 8px 16px; font-size: 0.8rem; margin-top: 10px;" onclick="saveActiveChartConfig()">
+                      <i class="fa-solid fa-check"></i> Grafiği Listeye Kaydet
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 4: Bulgular & Belgeler -->
+            <div class="editor-tab-content" id="tab-r-files" style="display: none;">
+              <div class="editor-card">
+                <h4 class="editor-card-title-sub">Araştırma Ekleri & Bulguları</h4>
+                <p style="font-size: 0.8rem; color: var(--text-pale); margin-bottom: 20px;">Araştırmanın ham verisi, rapor PDF'i veya kaynak linkleri buradan yönetebilirsiniz.</p>
+                
+                <div class="attachment-editor-grid">
+                  <!-- Add Form -->
+                  <div class="attachment-add-box">
+                    <span class="form-label" style="color: var(--light-blue); margin-bottom: 15px; display: block;">Yeni Ek Ekle</span>
+                    <div class="form-group">
+                      <label class="form-label" for="att-title">Ek Başlığı</label>
+                      <input type="text" id="att-title" class="form-control" placeholder="Örn: Araştırma Raporu (PDF)">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="att-type">Ek Tipi</label>
+                      <select id="att-type" class="form-control" onchange="toggleAttachmentType(this.value)">
+                        <option value="file">Cihazdan Dosya Yükle</option>
+                        <option value="url">Harici Web Bağlantısı (URL)</option>
+                      </select>
+                    </div>
+                    <div class="form-group" id="att-file-group">
+                      <label class="form-label" for="att-file-input">Dosya Seçin</label>
+                      <input type="file" id="att-file-input" class="form-control" accept=".pdf,.xlsx,.xls,.docx,.doc,.csv,.zip">
+                    </div>
+                    <div class="form-group" id="att-url-group" style="display: none;">
+                      <label class="form-label" for="att-url-input">Bağlantı URL'si</label>
+                      <input type="url" id="att-url-input" class="form-control" placeholder="https://example.com/belge">
+                    </div>
+                    <button type="button" class="btn btn-secondary" style="font-size: 0.8rem;" onclick="addAttachmentToList()">
+                      <i class="fa-solid fa-plus"></i> Eki Listeye Ekle
+                    </button>
+                  </div>
+                  
+                  <!-- List View -->
+                  <div class="attachment-list-box">
+                    <span class="form-label" style="color: var(--light-blue); margin-bottom: 15px; display: block;">Araştırmaya Eklenmiş Bulgular</span>
+                    <ul class="attachment-editor-list" id="r-attachment-list">
+                      <!-- Filled dynamically -->
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 5: Katkı Sağlayanlar -->
+            <div class="editor-tab-content" id="tab-r-contributors" style="display: none;">
+              <div class="editor-card">
+                <h4 class="editor-card-title-sub">Emeği Geçenler & Katkıları</h4>
+                <p style="font-size: 0.8rem; color: var(--text-pale); margin-bottom: 20px;">Araştırmanın yürütülmesinde ve raporlaştırılmasında katkı sağlayan ekip üyelerini tanımlayın.</p>
+                
+                <div class="form-group" style="margin-top: 20px;">
+                  <div style="display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 10px; margin-bottom: 15px; align-items: center;">
+                    <select id="r-contrib-member" class="form-control" style="font-size: 0.85rem; padding: 10px;">
+                      <option value="">Ekip Üyesi Seçin...</option>
+                    </select>
+                    <input type="text" id="r-contrib-role" class="form-control" style="font-size: 0.85rem; padding: 10px;" placeholder="Rolü (Örn: Araştırmacı)">
+                    <button type="button" class="btn btn-secondary" style="padding: 10px 15px; font-size: 0.85rem;" onclick="addContributorToResearch()"><i class="fa-solid fa-plus"></i> Ekle</button>
+                  </div>
+                  <ul id="r-contrib-list" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto;">
+                    <!-- Loaded dynamically -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display: flex; gap: 12px; margin-top: 30px;">
+              <button type="submit" class="btn btn-primary" style="padding: 12px 36px;">
+                <i class="fa-solid fa-floppy-disk"></i> Değişiklikleri Kaydet
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="closeResearchEditor()">Vazgeç</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Panel 2: Team Members -->
+      <section class="admin-panel-content" id="panel-team">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <h2>Ekip Üyesi Yönetimi</h2>
+            <p>Araştırma departmanlarına ekip üyeleri ekleyin, unvan atayın veya kaldırın.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openTeamEditor()">
+            <i class="fa-solid fa-user-plus"></i> Yeni Üye Ekle
+          </button>
+        </div>
+
+        <!-- Team Table -->
+        <div class="crud-list-wrapper" id="team-table-wrapper">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Avatar</th>
+                  <th>İsim Soyisim</th>
+                  <th>Departman</th>
+                  <th>Unvan</th>
+                  <th>Liderlik Durumu</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="team-list-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Team Editor Form (Hidden by default) -->
+        <div id="team-editor-form" style="display: none; animation: fade-in-up 0.4s ease;">
+          <div class="editor-grid">
+            <div class="editor-card">
+              <h3 class="editor-card-title" id="team-editor-title">Üye Ekle</h3>
+              <form id="t-form" onsubmit="saveTeamMemberData(event)">
+                <input type="hidden" id="t-id">
+
+                <div class="form-group">
+                  <label class="form-label" for="t-name">İsim Soyisim</label>
+                  <input type="text" id="t-name" class="form-control" placeholder="Örn: Yusuf Onur Şimşek" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                  <div class="form-group">
+                    <label class="form-label" for="t-dept">Departman</label>
+                    <select id="t-dept" class="form-control" required>
+                      <option value="Araştırma">Araştırma</option>
+                      <option value="Veri Analizi">Veri Analizi</option>
+                      <option value="Saha">Saha</option>
+                      <option value="Editör">Editör</option>
+                      <option value="Tasarım">Tasarım</option>
+                      <option value="Yazılım">Yazılım</option>
+                      <option value="İnsan Kaynakları">İnsan Kaynakları</option>
+                      <option value="Hukuk">Hukuk</option>
+                      <option value="Eğitim">Eğitim</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="t-title">Unvan / Rol</label>
+                    <input type="text" id="t-title" class="form-control" placeholder="Örn: Veri Analisti" required>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-top: 15px;">
+                  <div class="form-group">
+                    <label class="form-label" for="t-email">E-posta</label>
+                    <input type="email" id="t-email" class="form-control" placeholder="example@mail.com">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="t-linkedin">LinkedIn</label>
+                    <input type="url" id="t-linkedin" class="form-control" placeholder="https://linkedin.com/in/...">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="t-instagram">Instagram</label>
+                    <input type="url" id="t-instagram" class="form-control" placeholder="https://instagram.com/...">
+                  </div>
+                </div>
+
+                <div class="form-group" style="flex-direction: row; align-items: center; gap: 10px; margin-top: 10px;">
+                  <input type="checkbox" id="t-is-leader" onchange="toggleLeaderDesc(this.checked)" style="width: 18px; height: 18px; cursor: pointer;">
+                  <label class="form-label" for="t-is-leader" style="cursor: pointer; margin-bottom: 0;">Bu Üye Yönetim Kurulu Üyesidir / Departman Başkanıdır</label>
+                </div>
+
+                <div class="form-group" id="t-leader-desc-group" style="display: none;">
+                  <label class="form-label" for="t-desc">Yönetici Biyografisi (Lider Kartında Görünür)</label>
+                  <textarea id="t-desc" class="form-control" rows="3" placeholder="Yöneticinin görevi ve kısa geçmişi hakkında bilgi yazın..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                  <button type="submit" class="btn btn-primary">Kaydet</button>
+                  <button type="button" class="btn btn-secondary" onclick="closeTeamEditor()">Vazgeç</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Avatar Uploader -->
+            <div class="editor-card" style="height: fit-content;">
+              <h3 class="editor-card-title">Profil Fotoğrafı</h3>
+              <div class="form-group">
+                <div class="file-upload-zone">
+                  <i class="fa-solid fa-user-gear file-upload-icon"></i>
+                  <span class="file-upload-text">Avatar seçmek için tıklayın</span>
+                  <input type="file" id="t-avatar-upload" accept="image/*" onchange="previewImage(this, 't-avatar-preview')">
+                </div>
+                <img id="t-avatar-preview" class="file-upload-preview" alt="Avatar Önizleme" style="border-radius: 50%; width: 120px; height: 120px; margin: 15px auto 0; object-fit: cover;">
+                <input type="hidden" id="t-avatar-data">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Activities -->
+      <section class="admin-panel-content" id="panel-activities">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <h2>Faaliyet Yönetimi</h2>
+            <p>Eğitim, atölye ve saha koordinasyon faaliyetlerinizi ekleyin veya kaldırın.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openActivityEditor()">
+            <i class="fa-solid fa-calendar-plus"></i> Yeni Faaliyet Ekle
+          </button>
+        </div>
+
+        <!-- Activities Table -->
+        <div class="crud-list-wrapper" id="activities-table-wrapper">
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Kategori</th>
+                  <th>Etkinlik Adı</th>
+                  <th>Tarih</th>
+                  <th>Açıklama</th>
+                  <th>İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="activities-list-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Activity Editor Form (Hidden by default) -->
+        <div id="activity-editor-form" style="display: none; animation: fade-in-up 0.4s ease;">
+          <div class="editor-card" style="max-width: 600px;">
+            <h3 class="editor-card-title" id="activity-editor-title">Faaliyet Ekle</h3>
+            <form id="a-form" onsubmit="saveActivityData(event)">
+              <input type="hidden" id="a-id">
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                  <label class="form-label" for="a-category">Kategori</label>
+                  <select id="a-category" class="form-control" required>
+                    <option value="egitim">Eğitim</option>
+                    <option value="atolye">Atölye</option>
+                    <option value="etkinlik">Etkinlik</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="a-date">Tarih</label>
+                  <input type="date" id="a-date" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="a-name">Etkinlik Adı</label>
+                <input type="text" id="a-name" class="form-control" placeholder="Örn: Araştırma Yöntemleri Semineri" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="a-desc">Açıklama</label>
+                <textarea id="a-desc" class="form-control" rows="4" placeholder="Faaliyet hakkında detaylı bilgi yazın..." required></textarea>
+              </div>
+
+              <div class="form-group" style="margin-top: 15px;">
+                <label class="form-label">Faaliyet Raporu / Sunumu / Belgesi (Dosya)</label>
+                <div style="display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center;">
+                  <input type="text" id="a-pdf-url" class="form-control" placeholder="Dosya URL'si veya sağdan dosya yükleyin...">
+                  <input type="hidden" id="a-file-name" value="">
+                  <div style="position: relative; overflow: hidden; display: inline-block;">
+                    <button type="button" class="btn btn-secondary" style="padding: 10px 15px; font-size: 0.85rem;"><i class="fa-solid fa-cloud-arrow-up"></i> Dosya Yükle</button>
+                    <input type="file" id="a-pdf-upload" accept=".pdf,.xlsx,.xls,.docx,.doc,.pptx,.ppt,.zip,.rar,.png,.jpg,.jpeg,.txt,.csv" style="position: absolute; left: 0; top: 0; opacity: 0; cursor: pointer; height: 100%; width: 100%;" onchange="handleActivityPdfUpload(this)">
+                  </div>
+                </div>
+                <small style="color: var(--light-blue); font-size: 0.75rem; margin-top: 4px; display: block;" id="a-pdf-status"></small>
+              </div>
+
+              <div class="form-group" style="margin-top: 20px;">
+                <label class="form-label" style="color: var(--light-blue); font-weight: 700; border-bottom: 1px solid rgba(133, 183, 235, 0.1); padding-bottom: 6px; margin-bottom: 12px;">Emeği Geçenler & Katkıları</label>
+                <div style="display: grid; grid-template-columns: 1.2fr 1fr auto; gap: 10px; margin-bottom: 15px; align-items: center;">
+                  <select id="a-contrib-member" class="form-control" style="font-size: 0.85rem; padding: 10px;">
+                    <option value="">Ekip Üyesi Seçin...</option>
+                  </select>
+                  <input type="text" id="a-contrib-role" class="form-control" style="font-size: 0.85rem; padding: 10px;" placeholder="Rolü (Örn: Eğitmen)">
+                  <button type="button" class="btn btn-secondary" style="padding: 10px 15px; font-size: 0.85rem;" onclick="addContributorToActivity()"><i class="fa-solid fa-plus"></i> Ekle</button>
+                </div>
+                <ul id="a-contrib-list" style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 150px; overflow-y: auto;">
+                  <!-- Loaded dynamically -->
+                </ul>
+              </div>
+
+              <div style="display: flex; gap: 12px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+                <button type="button" class="btn btn-secondary" onclick="closeActivityEditor()">Vazgeç</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: Settings & Stats -->
+      <section class="admin-panel-content" id="panel-settings">
+        <div class="admin-header">
+          <div class="admin-title-wrap">
+            <h2>İstatistikler & Ayarlar</h2>
+            <p>Anasayfadaki 2x2 sayısal verileri güncelleyin veya giriş şifresini değiştirin.</p>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <!-- Stats Grid Form -->
+          <div class="editor-card">
+            <h3 class="editor-card-title">2x2 İstatistik Gridi</h3>
+            <form onsubmit="saveAdminStats(event)">
+              <div class="stats-editor-grid">
+                
+                <!-- Stat 1 -->
+                <div class="stat-edit-group">
+                  <span class="form-label" style="display: block; margin-bottom: 10px;">Hücre 1 (Sol Üst)</span>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-1-val">Değer</label>
+                    <input type="text" id="stat-1-val" class="form-control" placeholder="Örn: 12+" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-1-lbl">Açıklama</label>
+                    <input type="text" id="stat-1-lbl" class="form-control" placeholder="Örn: Yapılan Araştırma" required>
+                  </div>
+                </div>
+
+                <!-- Stat 2 -->
+                <div class="stat-edit-group">
+                  <span class="form-label" style="display: block; margin-bottom: 10px;">Hücre 2 (Sağ Üst)</span>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-2-val">Değer</label>
+                    <input type="text" id="stat-2-val" class="form-control" placeholder="Örn: 4.500+" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-2-lbl">Açıklama</label>
+                    <input type="text" id="stat-2-lbl" class="form-control" placeholder="Örn: Ulaşılan Öğrenci" required>
+                  </div>
+                </div>
+
+                <!-- Stat 3 -->
+                <div class="stat-edit-group">
+                  <span class="form-label" style="display: block; margin-bottom: 10px;">Hücre 3 (Sol Alt)</span>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-3-val">Değer</label>
+                    <input type="text" id="stat-3-val" class="form-control" placeholder="Örn: 45+" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-3-lbl">Açıklama</label>
+                    <input type="text" id="stat-3-lbl" class="form-control" placeholder="Örn: Ekip Üyesi" required>
+                  </div>
+                </div>
+
+                <!-- Stat 4 -->
+                <div class="stat-edit-group">
+                  <span class="form-label" style="display: block; margin-bottom: 10px;">Hücre 4 (Sağ Alt)</span>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-4-val">Değer</label>
+                    <input type="text" id="stat-4-val" class="form-control" placeholder="Örn: 8+" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="stat-4-lbl">Açıklama</label>
+                    <input type="text" id="stat-4-lbl" class="form-control" placeholder="Örn: İş Birliği" required>
+                  </div>
+                </div>
+
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="margin-top: 24px;">
+                <i class="fa-solid fa-floppy-disk"></i> Rakamları Kaydet
+              </button>
+            </form>
+          </div>
+
+          <!-- Password Settings -->
+          <div class="editor-card" style="height: fit-content;">
+            <h3 class="editor-card-title">Parola Ayarları</h3>
+            <form onsubmit="changeAdminPassword(event)">
+              <div class="form-group">
+                <label class="form-label" for="current-pass">Mevcut Parola</label>
+                <input type="password" id="current-pass" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="new-pass">Yeni Parola</label>
+                <input type="password" id="new-pass" class="form-control" minlength="4" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="confirm-pass">Yeni Parola (Tekrar)</label>
+                <input type="password" id="confirm-pass" class="form-control" minlength="4" required>
+              </div>
+              <button type="submit" class="btn btn-primary" style="margin-top: 10px; width: 100%;">
+                <i class="fa-solid fa-key"></i> Parolayı Güncelle
+              </button>
+            </form>
+          </div>
+
+          <!-- Database Export Settings -->
+          <div class="editor-card" style="height: fit-content; grid-column: span 2;">
+            <h3 class="editor-card-title">Sistem Veri İşlemleri</h3>
+            <p style="font-size: 0.85rem; color: var(--text-pale); margin-bottom: 20px; line-height: 1.6;">
+              Tüm platform verilerini (Araştırmalar, Faaliyetler, Ekip vb.) JSON formatında dışa aktarabilirsiniz. 
+              İndirilen <code>ogrenci_deneyimleri_db.json</code> dosyası, Python ile yazılan veri analizi dashboard'u tarafından veri kaynağı olarak kullanılır.
+            </p>
+            <button type="button" class="btn btn-primary" onclick="exportDatabaseJson()">
+              <i class="fa-solid fa-download"></i> Veritabanını JSON Olarak Dışa Aktar
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Shared State Engine Script -->
+  <script src="app.js"></script>
+
+  <script>
+    // List of select FontAwesome icons for researches
+    const fontAwesomeIconsList = [
+      'fa-solid fa-graduation-cap',
+      'fa-solid fa-chart-line',
+      'fa-solid fa-book-open',
+      'fa-solid fa-wallet',
+      'fa-solid fa-magnifying-glass-chart',
+      'fa-solid fa-code',
+      'fa-solid fa-user-tie',
+      'fa-solid fa-shield-halved',
+      'fa-solid fa-newspaper',
+      'fa-solid fa-handshake',
+      'fa-solid fa-comments',
+      'fa-solid fa-pen-fancy'
+    ];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check if logged in already (session)
+      if (sessionStorage.getItem('admin_logged_in') === 'true') {
+        showDashboard();
+      }
+
+      // Initialize icon picker
+      const picker = document.getElementById('r-icon-picker');
+      if (picker) {
+        picker.innerHTML = fontAwesomeIconsList.map(icon => `
+          <button type="button" class="icon-select-btn ${icon === 'fa-solid fa-graduation-cap' ? 'selected' : ''}" data-icon="${icon}" onclick="selectResearchIcon(this, '${icon}')">
+            <i class="${icon}"></i>
+          </button>
+        `).join('');
+      }
+
+      // Set sidebar click event listeners
+      const navButtons = document.querySelectorAll('.admin-nav-btn');
+      navButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          navButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const target = btn.getAttribute('data-target');
+          document.querySelectorAll('.admin-panel-content').forEach(panel => {
+            panel.classList.remove('active');
+          });
+          document.getElementById(target).classList.add('active');
+
+          // Initialize renders on tab navigation
+          if (target === 'panel-overview') renderOverviewDashboard();
+          if (target === 'panel-researches') renderResearchesTable();
+          if (target === 'panel-team') renderTeamTable();
+          if (target === 'panel-activities') renderActivitiesTable();
+          if (target === 'panel-settings') populateSettingsForm();
+        });
+      });
+    });
+
+    // Gateway Authentication Handlers
+    function handleLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('passcode-input').value;
+      const errorMsg = document.getElementById('login-error-msg');
+      
+      if (db.verifyPasscode(code)) {
+        sessionStorage.setItem('admin_logged_in', 'true');
+        errorMsg.style.display = 'none';
+        showToast('Başarıyla giriş yapıldı.', 'success');
+        showDashboard();
+      } else {
+        errorMsg.style.display = 'block';
+        errorMsg.style.animation = 'shake 0.3s ease';
+        setTimeout(() => {
+          errorMsg.style.animation = '';
+        }, 300);
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('admin_logged_in');
+      showToast('Güvenli çıkış yapıldı.', 'success');
+      document.getElementById('admin-dashboard').style.display = 'none';
+      document.getElementById('login-gateway').style.display = 'flex';
+      document.getElementById('passcode-input').value = '';
+      document.getElementById('login-error-msg').style.display = 'none';
+    }
+
+    function showDashboard() {
+      document.getElementById('login-gateway').style.display = 'none';
+      document.getElementById('admin-dashboard').style.display = 'grid';
+      
+      // Load initial tab data
+      renderOverviewDashboard();
+    }
+
+    // Base64 Uploader Preview Helper
+    async function previewImage(input, previewId) {
+      const file = input.files[0];
+      const preview = document.getElementById(previewId);
+      const hiddenInput = document.getElementById(previewId === 'r-img-preview' ? 'r-image-data' : 't-avatar-data');
+      
+      if (file) {
+        try {
+          const base64 = await fileToBase64(file);
+          preview.src = base64;
+          preview.style.display = 'block';
+          hiddenInput.value = base64;
+        } catch (e) {
+          showToast('Dosya okuma hatası!', 'error');
+        }
+      }
+    }
+
+    // --- Tab 1: Researches CRUD Operations ---
+    function renderResearchesTable() {
+      const researches = db.getResearches();
+      const tbody = document.getElementById('research-list-tbody');
+      if (!tbody) return;
+
+      if (researches.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 30px;">Kayıtlı araştırma bulunmuyor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = researches.map(r => `
+        <tr>
+          <td><i class="${r.icon || 'fa-solid fa-file-invoice'}" style="font-size: 1.25rem; color: var(--light-blue);"></i></td>
+          <td style="font-weight: 600; color: var(--text-white);">${r.title}</td>
+          <td>${r.tags.map(t => `<span class="research-card-tag" style="margin-right: 4px;">${t}</span>`).join('')}</td>
+          <td>${r.date}</td>
+          <td>
+            ${r.isDraft ? 
+              `<span class="activity-badge atolye" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Taslak</span>` : 
+              `<span class="activity-badge egitim" style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">Yayınlandı</span>`
+            }
+          </td>
+          <td>
+            <div class="table-actions">
+              <button class="btn-icon btn-icon-edit" onclick="editResearch('${r.id}')" title="Düzenle">
+                <i class="fa-solid fa-pen"></i>
+              </button>
+              <button class="btn-icon btn-icon-delete" onclick="deleteResearch('${r.id}')" title="Sil">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function selectResearchIcon(btn, iconClass) {
+      document.querySelectorAll('.icon-select-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('r-icon').value = iconClass;
+    }
+
+    // Global editor state variables
+    let currentResearchGallery = [];
+    let currentResearchCharts = [];
+    let currentResearchAttachments = [];
+    let currentResearchContributors = [];
+
+    // Switch Editor Tabs
+    function switchEditorTab(tabId, btn) {
+      // Hide all editor tab contents
+      document.querySelectorAll('#research-editor-form .editor-tab-content').forEach(content => {
+        content.style.display = 'none';
+        content.classList.remove('active-content');
+      });
+      // Show active content
+      document.getElementById(tabId).style.display = 'block';
+      document.getElementById(tabId).classList.add('active-content');
+      
+      // Toggle active button state
+      document.querySelectorAll('#research-editor-form .editor-tab-btn').forEach(b => {
+        b.classList.remove('active');
+      });
+      btn.classList.add('active');
+    }
+
+    // --- Tab 0: Overview Dashboard Logic ---
+    function renderOverviewDashboard() {
+      const researches = db.getResearches();
+      const team = db.getTeam();
+      const activities = db.getActivities();
+      const stats = db.getStats();
+
+      // Set metric counters
+      document.getElementById('overview-count-researches').innerText = researches.length;
+      document.getElementById('overview-count-team').innerText = team.length;
+      document.getElementById('overview-count-activities').innerText = activities.length;
+      document.getElementById('overview-count-students').innerText = stats.stat2.value || '2.500+';
+
+      // Load recent researches list
+      const recent = researches.slice(0, 4);
+      const recentList = document.getElementById('overview-recent-researches');
+      if (recentList) {
+        if (recent.length === 0) {
+          recentList.innerHTML = `<li style="color: var(--text-pale); text-align: center; padding: 15px 0;">Henüz araştırma bulunmuyor.</li>`;
+        } else {
+          recentList.innerHTML = recent.map(r => `
+            <li class="summary-list-item">
+              <i class="${r.icon || 'fa-solid fa-file-invoice'} summary-list-icon"></i>
+              <div class="summary-list-info">
+                <span class="summary-list-title">${r.title}</span>
+                <span class="summary-list-date">${r.date}</span>
+              </div>
+            </li>
+          `).join('');
+        }
+      }
+
+      // Generate tag distribution data for Chart 1
+      const tagCounts = {};
+      researches.forEach(r => {
+        if (r.tags) {
+          r.tags.forEach(t => {
+            tagCounts[t] = (tagCounts[t] || 0) + 1;
+          });
+        }
+      });
+      // Sort and get top 5 tags
+      const topTags = Object.entries(tagCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 5);
+
+      const tagLabels = topTags.map(x => x[0]);
+      const tagValues = topTags.map(x => x[1]);
+
+      // Generate department distribution data for Chart 2
+      const deptCounts = {};
+      team.forEach(m => {
+        if (m.department) {
+          deptCounts[m.department] = (deptCounts[m.department] || 0) + 1;
+        }
+      });
+      const deptLabels = Object.keys(deptCounts);
+      const deptValues = Object.values(deptCounts);
+
+      // Render Charts
+      renderOverviewCharts(tagLabels, tagValues, deptLabels, deptValues);
+    }
+
+    function renderOverviewCharts(tagLabels, tagValues, deptLabels, deptValues) {
+      // Clean up existing instances
+      if (window.tagsChartInstance) window.tagsChartInstance.destroy();
+      if (window.deptChartInstance) window.deptChartInstance.destroy();
+
+      const ctxTags = document.getElementById('overview-tags-chart');
+      if (ctxTags) {
+        window.tagsChartInstance = new Chart(ctxTags.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: tagLabels,
+            datasets: [{
+              label: 'Araştırma Sayısı',
+              data: tagValues,
+              backgroundColor: 'rgba(133, 183, 235, 0.45)',
+              borderColor: '#85B7EB',
+              borderWidth: 1.5,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { color: '#b8cce4', precision: 0 },
+                grid: { color: 'rgba(255, 255, 255, 0.05)' }
+              },
+              x: {
+                ticks: { color: '#b8cce4' },
+                grid: { display: false }
+              }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      const ctxDept = document.getElementById('overview-dept-chart');
+      if (ctxDept) {
+        window.deptChartInstance = new Chart(ctxDept.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: deptLabels,
+            datasets: [{
+              data: deptValues,
+              backgroundColor: [
+                '#185FA5',
+                '#85B7EB',
+                '#0f223d',
+                '#142f54',
+                '#10b981',
+                '#f59e0b',
+                '#ec4899',
+                '#8b5cf6'
+              ],
+              borderColor: '#0c1626',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: {
+                  color: '#b8cce4',
+                  boxWidth: 12,
+                  font: { size: 11 }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function switchToTab(tabId) {
+      const btn = document.querySelector(`.admin-nav-btn[data-target="${tabId}"]`);
+      if (btn) {
+        btn.click();
+      }
+    }
+
+    function openResearchEditor(id = null) {
+      // Hide list, show editor
+      document.getElementById('research-table-wrapper').style.display = 'none';
+      document.getElementById('research-editor-form').style.display = 'block';
+      document.querySelector('#panel-researches .btn-primary').style.display = 'none';
+
+      // Clear form
+      document.getElementById('r-form').reset();
+      document.getElementById('r-id').value = '';
+      document.getElementById('r-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('r-status').value = 'published';
+      document.getElementById('r-image-data').value = '';
+      document.getElementById('r-img-preview').style.display = 'none';
+      document.getElementById('r-img-preview').src = '';
+      document.getElementById('r-icon').value = 'fa-solid fa-graduation-cap';
+      
+      // Reset tabs nav
+      const firstTabBtn = document.querySelector('#research-editor-form .editor-tab-btn');
+      if (firstTabBtn) {
+        switchEditorTab('tab-r-basic', firstTabBtn);
+      }
+
+      // Reset icon picker to default selected
+      document.querySelectorAll('.icon-select-btn').forEach(b => {
+        b.classList.remove('selected');
+        if (b.getAttribute('data-icon') === 'fa-solid fa-graduation-cap') {
+          b.classList.add('selected');
+        }
+      });
+
+      // Clear editor state arrays
+      currentResearchGallery = [];
+      currentResearchCharts = [];
+      currentResearchAttachments = [];
+      currentResearchContributors = [];
+      populateResearchTeamSelect();
+
+      if (id) {
+        // Edit mode
+        document.getElementById('research-editor-title').innerText = 'Araştırmayı Düzenle';
+        const researches = db.getResearches();
+        const r = researches.find(item => item.id === id);
+        if (r) {
+          document.getElementById('r-id').value = r.id;
+          document.getElementById('r-title').value = r.title;
+          document.getElementById('r-date').value = r.date;
+          document.getElementById('r-tags').value = r.tags.join(', ');
+          document.getElementById('r-summary').value = r.summary;
+          document.getElementById('r-content').value = r.content;
+          document.getElementById('r-icon').value = r.icon;
+          document.getElementById('r-status').value = r.isDraft ? 'draft' : 'published';
+          
+          if (r.fileUrl) {
+            document.getElementById('r-image-data').value = r.fileUrl.startsWith('data:image') ? r.fileUrl : '';
+            document.getElementById('r-img-preview').src = r.fileUrl;
+            document.getElementById('r-img-preview').style.display = 'block';
+          }
+
+          // Select matching icon
+          document.querySelectorAll('.icon-select-btn').forEach(b => {
+            b.classList.remove('selected');
+            if (b.getAttribute('data-icon') === r.icon) {
+              b.classList.add('selected');
+            }
+          });
+
+          // Load other fields from database
+          currentResearchGallery = r.gallery || [];
+          currentResearchCharts = r.charts || [];
+          currentResearchAttachments = r.attachments || [];
+          currentResearchContributors = r.contributors || [];
+        }
+      } else {
+        document.getElementById('research-editor-title').innerText = 'Yeni Araştırma Ekle';
+      }
+
+      // Hide chart detail panel initially
+      document.getElementById('r-chart-details-pane').style.display = 'none';
+
+      // Render previews
+      renderGalleryPreviews();
+      renderChartConfigsList();
+      renderAttachmentsList();
+      renderResearchContributorsList();
+    }
+
+    function closeResearchEditor() {
+      document.getElementById('research-table-wrapper').style.display = 'block';
+      document.getElementById('research-editor-form').style.display = 'none';
+      document.querySelector('#panel-researches .btn-primary').style.display = 'inline-flex';
+    }
+
+    // Gallery helpers
+    async function handleGalleryUpload(input) {
+      const files = Array.from(input.files);
+      for (const file of files) {
+        try {
+          const base64 = await fileToBase64(file);
+          currentResearchGallery.push(base64);
+        } catch (e) {
+          showToast('Dosya okuma hatası!', 'error');
+        }
+      }
+      renderGalleryPreviews();
+      input.value = '';
+    }
+
+    function deleteGalleryImage(index) {
+      currentResearchGallery.splice(index, 1);
+      renderGalleryPreviews();
+    }
+
+    function renderGalleryPreviews() {
+      const container = document.getElementById('r-gallery-preview-container');
+      if (!container) return;
+      if (currentResearchGallery.length === 0) {
+        container.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-pale); font-size: 0.85rem; padding: 20px;">Henüz görsel eklenmedi.</div>`;
+        return;
+      }
+      container.innerHTML = currentResearchGallery.map((img, idx) => `
+        <div class="gallery-preview-item">
+          <img src="${img}" alt="Önizleme">
+          <button type="button" class="gallery-preview-delete" onclick="deleteGalleryImage(${idx})">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Chart configs helpers
+    function renderChartConfigsList() {
+      const container = document.getElementById('r-chart-list-items');
+      if (!container) return;
+      if (currentResearchCharts.length === 0) {
+        container.innerHTML = `<div style="text-align: center; color: var(--text-pale); font-size: 0.8rem; padding: 10px 0;">Tanımlı grafik bulunmuyor.</div>`;
+        return;
+      }
+      container.innerHTML = currentResearchCharts.map((c, idx) => `
+        <div class="chart-list-item" onclick="loadChartConfigForEdit(${idx})">
+          <div class="chart-list-item-title">
+            <i class="fa-solid fa-chart-pie"></i> ${c.title}
+          </div>
+          <div class="chart-list-item-actions">
+            <button type="button" class="btn-icon btn-icon-delete" onclick="event.stopPropagation(); deleteChartConfig(${idx})" style="padding: 2px;" title="Sil">
+              <i class="fa-solid fa-trash" style="font-size: 0.75rem;"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addNewChartConfig() {
+      document.getElementById('edit-chart-index').value = '';
+      document.getElementById('edit-chart-title').value = '';
+      document.getElementById('edit-chart-type').value = 'bar';
+      document.getElementById('edit-chart-data-tbody').innerHTML = '';
+      
+      // Default empty rows
+      addChartDataRow('', '');
+      addChartDataRow('', '');
+      
+      document.getElementById('r-chart-details-pane').style.display = 'block';
+    }
+
+    function loadChartConfigForEdit(index) {
+      const c = currentResearchCharts[index];
+      if (!c) return;
+      
+      document.getElementById('edit-chart-index').value = index;
+      document.getElementById('edit-chart-title').value = c.title;
+      document.getElementById('edit-chart-type').value = c.type;
+      
+      const tbody = document.getElementById('edit-chart-data-tbody');
+      tbody.innerHTML = '';
+      
+      c.labels.forEach((lbl, idx) => {
+        addChartDataRow(lbl, c.values[idx]);
+      });
+      
+      document.getElementById('r-chart-details-pane').style.display = 'block';
+    }
+
+    function addChartDataRow(label = '', value = '') {
+      const tbody = document.getElementById('edit-chart-data-tbody');
+      const tr = document.createElement('tr');
+      tr.className = 'chart-data-row';
+      tr.innerHTML = `
+        <td><input type="text" class="form-control chart-data-label" style="padding: 6px 12px; font-size: 0.8rem;" value="${label}" placeholder="Etiket" required></td>
+        <td><input type="number" class="form-control chart-data-value" style="padding: 6px 12px; font-size: 0.8rem;" value="${value}" placeholder="Değer" step="any" required></td>
+        <td>
+          <button type="button" class="btn-icon btn-icon-delete" onclick="this.closest('tr').remove()" title="Sil" style="padding: 4px;">
+            <i class="fa-solid fa-times"></i>
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function saveActiveChartConfig() {
+      const indexStr = document.getElementById('edit-chart-index').value;
+      const title = document.getElementById('edit-chart-title').value.trim();
+      const type = document.getElementById('edit-chart-type').value;
+      
+      if (!title) {
+        showToast('Lütfen grafik başlığı girin!', 'error');
+        return;
+      }
+      
+      const labels = [];
+      const values = [];
+      const rows = document.querySelectorAll('#edit-chart-data-tbody .chart-data-row');
+      
+      if (rows.length === 0) {
+        showToast('En az bir veri satırı eklemelisiniz!', 'error');
+        return;
+      }
+      
+      let hasEmpty = false;
+      rows.forEach(row => {
+        const lbl = row.querySelector('.chart-data-label').value.trim();
+        const valStr = row.querySelector('.chart-data-value').value;
+        const val = parseFloat(valStr);
+        
+        if (!lbl || isNaN(val)) {
+          hasEmpty = true;
+        } else {
+          labels.push(lbl);
+          values.push(val);
+        }
+      });
+      
+      if (hasEmpty) {
+        showToast('Lütfen tüm veri satırlarını doldurun!', 'error');
+        return;
+      }
+      
+      const chartObj = { title, type, labels, values };
+      
+      if (indexStr === '') {
+        currentResearchCharts.push(chartObj);
+      } else {
+        const idx = parseInt(indexStr);
+        currentResearchCharts[idx] = chartObj;
+      }
+      
+      showToast('Grafik yapılandırması kaydedildi.', 'success');
+      document.getElementById('r-chart-details-pane').style.display = 'none';
+      renderChartConfigsList();
+    }
+
+    function deleteChartConfig(index) {
+      currentResearchCharts.splice(index, 1);
+      document.getElementById('r-chart-details-pane').style.display = 'none';
+      renderChartConfigsList();
+    }
+
+    // Attachments helpers
+    function toggleAttachmentType(val) {
+      if (val === 'file') {
+        document.getElementById('att-file-group').style.display = 'block';
+        document.getElementById('att-url-group').style.display = 'none';
+      } else {
+        document.getElementById('att-file-group').style.display = 'none';
+        document.getElementById('att-url-group').style.display = 'block';
+      }
+    }
+
+    async function addAttachmentToList() {
+      const title = document.getElementById('att-title').value.trim();
+      const type = document.getElementById('att-type').value;
+      
+      if (!title) {
+        showToast('Lütfen ek başlığı girin!', 'error');
+        return;
+      }
+      
+      let attachmentObj = { title };
+      
+      if (type === 'url') {
+        const url = document.getElementById('att-url-input').value.trim();
+        if (!url) {
+          showToast('Lütfen geçerli bir URL girin!', 'error');
+          return;
+        }
+        attachmentObj.url = url;
+        attachmentObj.fileUrl = url;
+      } else {
+        const fileInput = document.getElementById('att-file-input');
+        const file = fileInput.files[0];
+        if (!file) {
+          showToast('Lütfen yüklenecek bir dosya seçin!', 'error');
+          return;
+        }
+        try {
+          const base64 = await fileToBase64(file);
+          attachmentObj.fileUrl = base64;
+          attachmentObj.fileName = file.name;
+        } catch (e) {
+          showToast('Dosya okuma hatası!', 'error');
+          return;
+        }
+      }
+      
+      currentResearchAttachments.push(attachmentObj);
+      showToast('Ek bulgu listeye eklendi.', 'success');
+      
+      // Clear inputs
+      document.getElementById('att-title').value = '';
+      document.getElementById('att-url-input').value = '';
+      document.getElementById('att-file-input').value = '';
+      
+      renderAttachmentsList();
+    }
+
+    function deleteAttachment(index) {
+      currentResearchAttachments.splice(index, 1);
+      renderAttachmentsList();
+    }
+
+    function renderAttachmentsList() {
+      const container = document.getElementById('r-attachment-list');
+      if (!container) return;
+      if (currentResearchAttachments.length === 0) {
+        container.innerHTML = `<li style="text-align: center; color: var(--text-pale); font-size: 0.8rem; padding: 15px 0;">Ekli dosya veya bağlantı bulunmuyor.</li>`;
+        return;
+      }
+      container.innerHTML = currentResearchAttachments.map((att, idx) => {
+        let icon = 'fa-link';
+        if (att.fileName) {
+          if (att.fileName.endsWith('.xlsx') || att.fileName.endsWith('.xls') || att.fileName.endsWith('.csv')) icon = 'fa-file-excel';
+          else if (att.fileName.endsWith('.pdf')) icon = 'fa-file-pdf';
+          else icon = 'fa-file-lines';
+        }
+        const subtext = att.fileName ? att.fileName : att.url;
+        return `
+          <li class="attachment-editor-item">
+            <div class="att-item-main">
+              <i class="fa-solid ${icon} att-item-icon"></i>
+              <div class="att-item-info">
+                <span class="att-item-title">${att.title}</span>
+                <span class="att-item-subtext">${subtext}</span>
+              </div>
+            </div>
+            <button type="button" class="btn-icon btn-icon-delete" onclick="deleteAttachment(${idx})" title="Sil">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function saveResearchData(e) {
+      e.preventDefault();
+      
+      const id = document.getElementById('r-id').value;
+      const title = document.getElementById('r-title').value;
+      const date = document.getElementById('r-date').value;
+      const tagsStr = document.getElementById('r-tags').value;
+      const summary = document.getElementById('r-summary').value;
+      const content = document.getElementById('r-content').value;
+      const icon = document.getElementById('r-icon').value;
+      const base64Img = document.getElementById('r-image-data').value;
+      const isDraft = document.getElementById('r-status').value === 'draft';
+
+      // Parse tags
+      const tags = tagsStr.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+      const researchObj = {
+        title,
+        date,
+        tags,
+        summary,
+        content,
+        icon,
+        isDraft,
+        fileUrl: base64Img || 'assets/img/a1_tasarim.jpg',
+        gallery: currentResearchGallery,
+        charts: currentResearchCharts,
+        attachments: currentResearchAttachments,
+        contributors: currentResearchContributors
+      };
+
+      if (id) researchObj.id = id;
+
+      db.saveResearch(researchObj);
+      showToast(id ? 'Araştırma güncellendi.' : 'Yeni araştırma eklendi.', 'success');
+      closeResearchEditor();
+      renderResearchesTable();
+    }
+
+    function editResearch(id) {
+      openResearchEditor(id);
+    }
+
+    function deleteResearch(id) {
+      if (confirm('Bu araştırmayı silmek istediğinize emin misiniz?')) {
+        db.deleteResearch(id);
+        showToast('Araştırma silindi.', 'success');
+        renderResearchesTable();
+      }
+    }
+
+
+    // --- Tab 2: Team Members CRUD ---
+    function renderTeamTable() {
+      const team = db.getTeam();
+      const tbody = document.getElementById('team-list-tbody');
+      if (!tbody) return;
+
+      if (team.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 30px;">Kayıtlı ekip üyesi bulunmuyor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = team.map(m => {
+        let avatarHtml = `<div class="team-avatar" style="width: 32px; height: 32px; font-size: 0.8rem; margin: 0;">${m.name.charAt(0)}</div>`;
+        if (m.avatar && !m.avatar.includes('profilsiz.jpg')) {
+          avatarHtml = `<img src="${m.avatar}" alt="${m.name}" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover;">`;
+        }
+
+        const isLeaderText = m.isLeader 
+          ? `<span style="color: var(--light-blue); font-weight: 600;"><i class="fa-solid fa-crown" style="margin-right: 4px;"></i> Yönetim</span>` 
+          : 'Departman Üyesi';
+
+        return `
+          <tr>
+            <td>${avatarHtml}</td>
+            <td style="font-weight: 600; color: var(--text-white);">${m.name}</td>
+            <td>${m.department}</td>
+            <td>${m.title}</td>
+            <td>${isLeaderText}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn-icon btn-icon-edit" onclick="editTeamMember('${m.id}')" title="Düzenle">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-icon btn-icon-delete" onclick="deleteTeamMember('${m.id}')" title="Sil">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleLeaderDesc(checked) {
+      document.getElementById('t-leader-desc-group').style.display = checked ? 'flex' : 'none';
+    }
+
+    function openTeamEditor(id = null) {
+      document.getElementById('team-table-wrapper').style.display = 'none';
+      document.getElementById('team-editor-form').style.display = 'block';
+      document.querySelector('#panel-team .btn-primary').style.display = 'none';
+
+      // Reset form
+      document.getElementById('t-form').reset();
+      document.getElementById('t-id').value = '';
+      document.getElementById('t-avatar-data').value = '';
+      document.getElementById('t-avatar-preview').style.display = 'none';
+      document.getElementById('t-avatar-preview').src = '';
+      document.getElementById('t-leader-desc-group').style.display = 'none';
+      
+      document.getElementById('t-email').value = '';
+      document.getElementById('t-linkedin').value = '';
+      document.getElementById('t-instagram').value = '';
+
+      if (id) {
+        document.getElementById('team-editor-title').innerText = 'Üyeyi Düzenle';
+        const team = db.getTeam();
+        const m = team.find(item => item.id === id);
+        if (m) {
+          document.getElementById('t-id').value = m.id;
+          document.getElementById('t-name').value = m.name;
+          document.getElementById('t-dept').value = m.department;
+          document.getElementById('t-title').value = m.title;
+          document.getElementById('t-is-leader').checked = !!m.isLeader;
+          document.getElementById('t-desc').value = m.desc || '';
+          
+          document.getElementById('t-email').value = m.email || '';
+          document.getElementById('t-linkedin').value = m.linkedin || '';
+          document.getElementById('t-instagram').value = m.instagram || '';
+          
+          if (m.isLeader) {
+            document.getElementById('t-leader-desc-group').style.display = 'flex';
+          }
+          
+          if (m.avatar) {
+            document.getElementById('t-avatar-data').value = m.avatar.startsWith('data:image') ? m.avatar : '';
+            document.getElementById('t-avatar-preview').src = m.avatar;
+            document.getElementById('t-avatar-preview').style.display = 'block';
+          }
+        }
+      } else {
+        document.getElementById('team-editor-title').innerText = 'Yeni Ekip Üyesi Ekle';
+      }
+    }
+
+    function closeTeamEditor() {
+      document.getElementById('team-table-wrapper').style.display = 'block';
+      document.getElementById('team-editor-form').style.display = 'none';
+      document.querySelector('#panel-team .btn-primary').style.display = 'inline-flex';
+    }
+
+    function saveTeamMemberData(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('t-id').value;
+      const name = document.getElementById('t-name').value;
+      const department = document.getElementById('t-dept').value;
+      const title = document.getElementById('t-title').value;
+      const isLeader = document.getElementById('t-is-leader').checked;
+      const desc = document.getElementById('t-desc').value;
+      const base64Avatar = document.getElementById('t-avatar-data').value;
+      
+      const email = document.getElementById('t-email').value;
+      const linkedin = document.getElementById('t-linkedin').value;
+      const instagram = document.getElementById('t-instagram').value;
+
+      const memberObj = {
+        name,
+        department,
+        title,
+        isLeader,
+        desc,
+        avatar: base64Avatar || 'assets/img/profilsiz.jpg',
+        email,
+        linkedin,
+        instagram
+      };
+
+      if (id) memberObj.id = id;
+
+      db.saveTeamMember(memberObj);
+      showToast(id ? 'Ekip üyesi bilgileri güncellendi.' : 'Yeni ekip üyesi eklendi.', 'success');
+      closeTeamEditor();
+      renderTeamTable();
+    }
+
+    function editTeamMember(id) {
+      openTeamEditor(id);
+    }
+
+    function deleteTeamMember(id) {
+      if (confirm('Bu ekip üyesini silmek istediğinize emin misiniz?')) {
+        db.deleteTeamMember(id);
+        showToast('Ekip üyesi silindi.', 'success');
+        renderTeamTable();
+      }
+    }
+
+
+    // --- Tab 3: Activities CRUD ---
+    function renderActivitiesTable() {
+      const activities = db.getActivities();
+      const tbody = document.getElementById('activities-list-tbody');
+      if (!tbody) return;
+
+      if (activities.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 30px;">Kayıtlı faaliyet bulunmuyor.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = activities.map(a => {
+        let badgeText = 'Etkinlik';
+        if (a.category === 'egitim') badgeText = 'Eğitim';
+        else if (a.category === 'atolye') badgeText = 'Atölye';
+
+        return `
+          <tr>
+            <td><span class="activity-badge ${a.category}">${badgeText}</span></td>
+            <td style="font-weight: 600; color: var(--text-white);">${a.name}</td>
+            <td>${a.date}</td>
+            <td style="max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${a.description}</td>
+            <td>
+              <div class="table-actions">
+                <button class="btn-icon btn-icon-edit" onclick="editActivity('${a.id}')" title="Düzenle">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-icon btn-icon-delete" onclick="deleteActivity('${a.id}')" title="Sil">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- Research Contributors Helpers ---
+    function populateResearchTeamSelect() {
+      const select = document.getElementById('r-contrib-member');
+      if (!select) return;
+      
+      const team = db.getTeam();
+      select.innerHTML = '<option value="">Ekip Üyesi Seçin...</option>' + 
+        team.map(t => `<option value="${t.id}">${t.name} (${t.department})</option>`).join('');
+    }
+
+    function addContributorToResearch() {
+      const memberSelect = document.getElementById('r-contrib-member');
+      const roleInput = document.getElementById('r-contrib-role');
+      
+      const memberId = memberSelect.value;
+      const role = roleInput.value.trim();
+      
+      if (!memberId) {
+        showToast('Lütfen bir ekip üyesi seçin!', 'error');
+        return;
+      }
+      if (!role) {
+        showToast('Lütfen üyenin bu araştırmadaki katkısını yazın!', 'error');
+        return;
+      }
+      
+      // Check if already added
+      if (currentResearchContributors.some(c => c.memberId === memberId)) {
+        showToast('Bu ekip üyesi araştırmaya zaten eklenmiş!', 'error');
+        return;
+      }
+      
+      currentResearchContributors.push({ memberId, role });
+      showToast('Katkı sağlayan listeye eklendi.', 'success');
+      
+      // Clear
+      memberSelect.value = '';
+      roleInput.value = '';
+      
+      renderResearchContributorsList();
+    }
+
+    function deleteContributorFromResearch(index) {
+      currentResearchContributors.splice(index, 1);
+      renderResearchContributorsList();
+    }
+
+    function renderResearchContributorsList() {
+      const list = document.getElementById('r-contrib-list');
+      if (!list) return;
+      
+      const team = db.getTeam();
+      if (currentResearchContributors.length === 0) {
+        list.innerHTML = '<li style="text-align: center; color: var(--text-pale); font-size: 0.82rem; padding: 10px; border: 1px dashed rgba(133, 183, 235, 0.1); border-radius: var(--radius-sm);">Henüz katkı sağlayan eklenmedi.</li>';
+        return;
+      }
+      
+      list.innerHTML = currentResearchContributors.map((c, idx) => {
+        const member = team.find(t => t.id === c.memberId);
+        const name = member ? member.name : 'Silinmiş Ekip Üyesi';
+        const dept = member ? ` (${member.department})` : '';
+        return `
+          <li style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(133, 183, 235, 0.05);">
+            <span style="font-size: 0.85rem; color: var(--text-white); font-weight: 600;">
+              ${name}<span style="font-weight: 400; color: var(--text-pale);"> — ${c.role}</span><span style="font-size: 0.75rem; color: var(--light-blue); opacity: 0.8;">${dept}</span>
+            </span>
+            <button type="button" class="btn-icon btn-icon-delete" onclick="deleteContributorFromResearch(${idx})" style="padding: 4px;" title="Katkıyı Sil">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    // --- Activity Contributors and PDF Helpers ---
+    let currentActivityContributors = [];
+
+    async function handleActivityPdfUpload(input) {
+      const file = input.files[0];
+      const status = document.getElementById('a-pdf-status');
+      const urlInput = document.getElementById('a-pdf-url');
+      
+      if (file) {
+        try {
+          const base64 = await fileToBase64(file);
+          urlInput.value = base64;
+          document.getElementById('a-file-name').value = file.name;
+          status.innerText = `Yüklendi: ${file.name}`;
+          showToast('Dosya başarıyla okundu.', 'success');
+        } catch (e) {
+          showToast('Dosya okuma hatası!', 'error');
+          status.innerText = '';
+        }
+      }
+    }
+
+    function populateActivityTeamSelect() {
+      const select = document.getElementById('a-contrib-member');
+      if (!select) return;
+      
+      const team = db.getTeam();
+      select.innerHTML = '<option value="">Ekip Üyesi Seçin...</option>' + 
+        team.map(t => `<option value="${t.id}">${t.name} (${t.department})</option>`).join('');
+    }
+
+    function addContributorToActivity() {
+      const memberSelect = document.getElementById('a-contrib-member');
+      const roleInput = document.getElementById('a-contrib-role');
+      
+      const memberId = memberSelect.value;
+      const role = roleInput.value.trim();
+      
+      if (!memberId) {
+        showToast('Lütfen bir ekip üyesi seçin!', 'error');
+        return;
+      }
+      if (!role) {
+        showToast('Lütfen üyenin bu faaliyetteki katkısını yazın!', 'error');
+        return;
+      }
+      
+      // Check if already added
+      if (currentActivityContributors.some(c => c.memberId === memberId)) {
+        showToast('Bu ekip üyesi faaliyete zaten eklenmiş!', 'error');
+        return;
+      }
+      
+      currentActivityContributors.push({ memberId, role });
+      showToast('Katkı sağlayan listeye eklendi.', 'success');
+      
+      // Clear
+      memberSelect.value = '';
+      roleInput.value = '';
+      
+      renderActivityContributorsList();
+    }
+
+    function deleteContributorFromActivity(index) {
+      currentActivityContributors.splice(index, 1);
+      renderActivityContributorsList();
+    }
+
+    function renderActivityContributorsList() {
+      const list = document.getElementById('a-contrib-list');
+      if (!list) return;
+      
+      const team = db.getTeam();
+      if (currentActivityContributors.length === 0) {
+        list.innerHTML = '<li style="text-align: center; color: var(--text-pale); font-size: 0.82rem; padding: 10px; border: 1px dashed rgba(133, 183, 235, 0.1); border-radius: var(--radius-sm);">Henüz katkı sağlayan eklenmedi.</li>';
+        return;
+      }
+      
+      list.innerHTML = currentActivityContributors.map((c, idx) => {
+        const member = team.find(t => t.id === c.memberId);
+        const name = member ? member.name : 'Silinmiş Ekip Üyesi';
+        const dept = member ? ` (${member.department})` : '';
+        return `
+          <li style="display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.02); padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid rgba(133, 183, 235, 0.05);">
+            <span style="font-size: 0.85rem; color: var(--text-white); font-weight: 600;">
+              ${name}<span style="font-weight: 400; color: var(--text-pale);"> — ${c.role}</span><span style="font-size: 0.75rem; color: var(--light-blue); opacity: 0.8;">${dept}</span>
+            </span>
+            <button type="button" class="btn-icon btn-icon-delete" onclick="deleteContributorFromActivity(${idx})" style="padding: 4px;" title="Katkıyı Sil">
+              <i class="fa-solid fa-times"></i>
+            </button>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function openActivityEditor(id = null) {
+      document.getElementById('activities-table-wrapper').style.display = 'none';
+      document.getElementById('activity-editor-form').style.display = 'block';
+      document.querySelector('#panel-activities .btn-primary').style.display = 'none';
+
+      // Reset
+      document.getElementById('a-form').reset();
+      document.getElementById('a-id').value = '';
+      document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+      
+      document.getElementById('a-pdf-url').value = '';
+      document.getElementById('a-file-name').value = '';
+      document.getElementById('a-pdf-status').innerText = '';
+      document.getElementById('a-contrib-role').value = '';
+      
+      currentActivityContributors = [];
+      populateActivityTeamSelect();
+
+      if (id) {
+        document.getElementById('activity-editor-title').innerText = 'Faaliyeti Düzenle';
+        const activities = db.getActivities();
+        const a = activities.find(item => item.id === id);
+        if (a) {
+          document.getElementById('a-id').value = a.id;
+          document.getElementById('a-category').value = a.category;
+          document.getElementById('a-date').value = a.date;
+          document.getElementById('a-name').value = a.name;
+          document.getElementById('a-desc').value = a.description;
+          
+          document.getElementById('a-pdf-url').value = a.pdfUrl || '';
+          document.getElementById('a-file-name').value = a.fileName || '';
+          if (a.pdfUrl) {
+            document.getElementById('a-pdf-status').innerText = a.fileName 
+              ? `Yüklü dosya: ${a.fileName}`
+              : (a.pdfUrl.startsWith('data:') ? 'Yüklü dosya mevcut' : 'Web adresi/URL mevcut');
+          }
+          
+          currentActivityContributors = a.contributors || [];
+        }
+      } else {
+        document.getElementById('activity-editor-title').innerText = 'Yeni Faaliyet Ekle';
+      }
+      
+      renderActivityContributorsList();
+    }
+
+    function closeActivityEditor() {
+      document.getElementById('activities-table-wrapper').style.display = 'block';
+      document.getElementById('activity-editor-form').style.display = 'none';
+      document.querySelector('#panel-activities .btn-primary').style.display = 'inline-flex';
+    }
+
+    function saveActivityData(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('a-id').value;
+      const category = document.getElementById('a-category').value;
+      const date = document.getElementById('a-date').value;
+      const name = document.getElementById('a-name').value;
+      const description = document.getElementById('a-desc').value;
+      
+      const pdfUrl = document.getElementById('a-pdf-url').value.trim();
+      const fileName = document.getElementById('a-file-name').value.trim();
+
+      const actObj = {
+        category,
+        date,
+        name,
+        description,
+        pdfUrl,
+        fileName,
+        contributors: currentActivityContributors
+      };
+
+      if (id) actObj.id = id;
+
+      db.saveActivity(actObj);
+      showToast(id ? 'Faaliyet güncellendi.' : 'Yeni faaliyet eklendi.', 'success');
+      closeActivityEditor();
+      renderActivitiesTable();
+    }
+
+    function editActivity(id) {
+      openActivityEditor(id);
+    }
+
+    function deleteActivity(id) {
+      if (confirm('Bu faaliyeti silmek istediğinize emin misiniz?')) {
+        db.deleteActivity(id);
+        showToast('Faaliyet silindi.', 'success');
+        renderActivitiesTable();
+      }
+    }
+
+
+    // --- Tab 4: Settings & Stats operations ---
+    function populateSettingsForm() {
+      const stats = db.getStats();
+      
+      document.getElementById('stat-1-val').value = stats.stat1.value;
+      document.getElementById('stat-1-lbl').value = stats.stat1.label;
+      
+      document.getElementById('stat-2-val').value = stats.stat2.value;
+      document.getElementById('stat-2-lbl').value = stats.stat2.label;
+      
+      document.getElementById('stat-3-val').value = stats.stat3.value;
+      document.getElementById('stat-3-lbl').value = stats.stat3.label;
+      
+      document.getElementById('stat-4-val').value = stats.stat4.value;
+      document.getElementById('stat-4-lbl').value = stats.stat4.label;
+    }
+
+    function saveAdminStats(e) {
+      e.preventDefault();
+
+      const statsObj = {
+        stat1: { value: document.getElementById('stat-1-val').value, label: document.getElementById('stat-1-lbl').value },
+        stat2: { value: document.getElementById('stat-2-val').value, label: document.getElementById('stat-2-lbl').value },
+        stat3: { value: document.getElementById('stat-3-val').value, label: document.getElementById('stat-3-lbl').value },
+        stat4: { value: document.getElementById('stat-4-val').value, label: document.getElementById('stat-4-lbl').value }
+      };
+
+      db.updateStats(statsObj);
+      showToast('İstatistikler güncellendi.', 'success');
+    }
+
+    function changeAdminPassword(e) {
+      e.preventDefault();
+
+      const current = document.getElementById('current-pass').value;
+      const newPass = document.getElementById('new-pass').value;
+      const confirmPass = document.getElementById('confirm-pass').value;
+
+      if (!db.verifyPasscode(current)) {
+        showToast('Mevcut parola hatalı!', 'error');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showToast('Yeni parolalar eşleşmiyor!', 'error');
+        return;
+      }
+
+      db.updatePasscode(newPass);
+      showToast('Parola başarıyla değiştirildi.', 'success');
+      document.getElementById('current-pass').value = '';
+      document.getElementById('new-pass').value = '';
+      document.getElementById('confirm-pass').value = '';
+    }
+
+    function exportDatabaseJson() {
+      try {
+        const dataStr = JSON.stringify(db.data, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+        
+        const exportFileDefaultName = 'ogrenci_deneyimleri_db.json';
+        
+        const linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+        showToast('Veritabanı JSON dosyası başarıyla indirildi.', 'success');
+      } catch (e) {
+        showToast('Dışa aktarma başarısız oldu!', 'error');
+      }
+    }
+  </script>
+</body>
+</html>
