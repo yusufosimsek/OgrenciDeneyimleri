@@ -1,4 +1,4 @@
-# ⏳ Student Experiences - Scientific Research Platform
+# ⏳ Öğrenci Deneyimleri - Scientific Research Platform
 
 **Öğrenci Deneyimleri** is an independent platform established to determine and analyze the academic, social, cultural, and economic conditions of university students using scientific research methods, and to share the objective findings in accordance with open-access principles.
 
